@@ -1,0 +1,3 @@
+# Runtime: Python 3.10+ standard library only; no third-party packages required.
+# Test tooling (optional, dev only):
+#   unittest is built in; no extra dependency needed.

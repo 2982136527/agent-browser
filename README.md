@@ -2,7 +2,7 @@
 
 轻量、低磁盘占用、便于 AI Agent 程序化调用的开源浏览器雏形。
 
-> 定位：研究 / 工程起点仓库。当前为骨架阶段，提供架构设计、目录结构、Agent 接口规划、存储生命周期方案和裁剪清单；不包含可直接编译运行的浏览器二进制。
+> 定位：研究 / 工程起点仓库。当前为骨架阶段，提供架构设计、目录结构、Agent 接口规划、存储生命周期方案、裁剪清单，以及可运行的产品层 Python 代码骨架与测试；不包含可直接编译运行的浏览器二进制。
 
 ## 目标
 
@@ -29,7 +29,9 @@
 
 ```
 agent-browser/
-├── README.md                  # 本文件
+├── README.md
+├── CONTRIBUTING.md
+├── requirements.txt
 ├── docs/
 │   ├── architecture.md         # 总体架构与进程 / 会话模型
 │   ├── storage-lifecycle.md     # 缓存、站点存储、临时 Profile 回收方案
@@ -37,12 +39,14 @@ agent-browser/
 │   └── chromium-cutlist.md       # Chromium 裁剪清单（服务、组件、资源）
 ├── config/
 │   └── default.toml             # 默认配置：缓存配额、存储上限、会话行为
-├── src/
-│   ├── api/                    # 对外自动化接口层（规划）
-│   └── storage/                # 存储配额、淘汰、回收模块（规划）
+├── agentbrowser/
+│   ├── core/config.py           # 配置加载（默认配额、会话、无头模式）
+│   ├── storage/cache.py          # 字节配额 LRU 缓存记账与淘汰
+│   ├── storage/session.py        # 临时 Profile 创建、站点存储清理、销毁、磁盘统计
+│   └── api/server.py             # 本地 HTTP API：会话管理、导航占位、存储清理、健康检查
 ├── scripts/
-│   └── cleanup-profile.sh      # 临时 Profile 清理参考脚本
-└── tests/                      # 接口与存储治理测试用例（规划）
+│   └── cleanup-profile.sh        # 临时 Profile 清理参考脚本
+└── tests/                        # unittest：缓存、会话、HTTP API 冒烟测试
 ```
 
 ## 存储治理要点（解决 Chrome 磁盘膨胀）
@@ -55,18 +59,24 @@ Agent 长时间运行 Chrome 时，磁盘占用主要来自：HTTP 磁盘缓存�
 3. **临时 Profile 短生命周期**：每次 Agent 任务生成临时配置，任务结束销毁，不保留历史残留。
 4. **默认不持久化非必要数据**：浏览历史、媒体缓存、会话缓存按需开关；纯自动化场景默认不落盘。
 
-## 快速起步（现状）
+## 代码现状（Python 骨架，标准库无第三方依赖）
 
-当前仓库是骨架：
-- `docs/` 记录架构、存储生命周期、接口设计、裁剪清单。
-- `config/default.toml` 给出默认配额与会话参数。
-- `scripts/cleanup-profile.sh` 为临时 Profile 清理参考实现。
-- `src/` 下接口与存储模块为规划占位，后续逐步填充代码。
+### 运行测试
+```
+python3 -m unittest discover -s tests -v
+```
 
-本地后续步骤（按 docs 指引）：
+### 启动本地 API（可选）
+```
+python3 -m agentbrowser.api.server 8765
+# 健康检查: GET http://127.0.0.1:8765/api/health
+```
+
+## 后续步骤
+
 1. 拉取 Chromium / Blink 源码，按裁剪清单移除冗余组件。
-2. 实现 / 接入 Agent 自动化接口层（可先复用 CDP 思路，再评估自有轻量协议）。
-3. 落地缓存配额、站点存储回收、临时 Profile 销毁逻辑。
+2. 把内核渲染 / 脚本执行 / 截图能力接入 `api/server.py` 占位处理器。
+3. 缓存配额、站点存储回收、临时 Profile 销毁已在产品层落地；对接内核真实缓存目录。
 4. 无头构建与资源占用基线测试（磁盘、内存、启动时间）。
 
 ## 许可证

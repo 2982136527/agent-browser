@@ -5,11 +5,16 @@ dist/
 
 # 运行时 Profile 与临时数据
 profiles/
+.profiles/
 *.tmp
 *.log
 
 # 本地配置覆盖
 config/local.toml
+
+# Python
+__pycache__/
+*.pyc
 
 # 系统 / 编辑器
 .DS_Store
