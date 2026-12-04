@@ -1,0 +1,34 @@
+# agent-browser 默认配置（规划占位）
+# 配额单位：字节；可后续改为 MB / GB 可读配置。
+
+[cache]
+# HTTP 磁盘缓存上限
+http_cache_max_bytes = 262144000
+# JS 代码缓存上限
+code_cache_max_bytes = 131072000
+# GPU 缓存上限
+gpu_cache_max_bytes = 131072000
+# 媒体缓存上限
+media_cache_max_bytes = 131072000
+# 淘汰策略：LRU
+eviction = "lru"
+
+[storage]
+# 站点存储是否按会话隔离
+per_session_isolation = true
+# 会话结束是否删除整份临时 Profile
+destroy_profile_on_session_end = true
+# 是否默认不持久化浏览历史
+persist_history = false
+# 是否默认不持久化媒体缓存
+persist_media_cache = false
+
+[session]
+# 单次会话闲置超时（秒），超时可回收
+idle_timeout_sec = 600
+# 同时活跃会话上限
+max_active_sessions = 8
+
+[headless]
+# 默认无头模式
+enabled = true
