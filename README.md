@@ -36,17 +36,18 @@ agent-browser/
 │   ├── architecture.md         # 总体架构与进程 / 会话模型
 │   ├── storage-lifecycle.md     # 缓存、站点存储、临时 Profile 回收方案
 │   ├── agent-api.md             # Agent 调用接口设计（导航 / DOM / 存储 / 会话）
-│   └── chromium-cutlist.md       # Chromium 裁剪清单（服务、组件、资源）
+│   ├── chromium-cutlist.md      # Chromium 裁剪清单（服务、组件、资源）
+│   └── chromium-build-and-cut.md # 源码获取、裁剪执行、GN 配置、基线与回归
 ├── config/
 │   └── default.toml             # 默认配置：缓存配额、存储上限、会话行为
 ├── agentbrowser/
-│   ├── core/config.py           # 配置加载（默认配额、会话、无头模式）
+│   ├── core/config.py           # 配置加载
 │   ├── storage/cache.py          # 字节配额 LRU 缓存记账与淘汰
-│   ├── storage/session.py        # 临时 Profile 创建、站点存储清理、销毁、磁盘统计
-│   └── api/server.py             # 本地 HTTP API：会话管理、导航占位、存储清理、健康检查
+│   ├── storage/session.py        # 临时 Profile 生命周期与存储清理
+│   └── api/server.py             # 本地 HTTP API 骨架
 ├── scripts/
-│   └── cleanup-profile.sh        # 临时 Profile 清理参考脚本
-└── tests/                        # unittest：缓存、会话、HTTP API 冒烟测试
+│   └── cleanup-profile.sh      # 临时 Profile 清理参考脚本
+└── tests/                      # unittest：缓存、会话、HTTP API
 ```
 
 ## 存储治理要点（解决 Chrome 磁盘膨胀）
@@ -74,7 +75,7 @@ python3 -m agentbrowser.api.server 8765
 
 ## 后续步骤
 
-1. 拉取 Chromium / Blink 源码，按裁剪清单移除冗余组件。
+1. 拉取 Chromium / Blink 源码，按裁剪清单移除冗余组件（步骤见 docs/chromium-build-and-cut.md）。
 2. 把内核渲染 / 脚本执行 / 截图能力接入 `api/server.py` 占位处理器。
 3. 缓存配额、站点存储回收、临时 Profile 销毁已在产品层落地；对接内核真实缓存目录。
 4. 无头构建与资源占用基线测试（磁盘、内存、启动时间）。
